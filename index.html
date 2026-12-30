@@ -4275,6 +4275,7 @@ function quizScreen(){
       </div>`;
   } else if(s.t==="mcq"){
     body = `
+      ${s.passage?`<div class="passage">${esc(s.passage)}</div>`:""}
       <div class="qtext">${esc(it.q)}</div>
       <div class="opts">
         ${it.opts.map((o,i)=>`<button class="opt ${String(val)===String(i)?"on":""} ${revealed&&Number(it.ans)===i?"right":""}" data-v="${i}"><span class="k">${"abcd"[i]||i}</span>${esc(o)}</button>`).join("")}
@@ -4288,6 +4289,7 @@ function quizScreen(){
       <div class="wordbox pool" style="margin-top:12px">${rest.map(x=>`<span class="chip" data-add="${x.i}">${esc(x.w)}</span>`).join("")}</div>`;
   } else if(s.t==="open"){
     body = `
+      ${s.passage?`<div class="passage">${esc(s.passage)}</div>`:""}
       <div class="qtext">${esc(it.q)}</div>
       <textarea class="copy" id="ans" placeholder="Write your answer here" spellcheck="false" dir="ltr">${esc(val||"")}</textarea>`;
   } else if(s.t==="para"){
@@ -4306,7 +4308,7 @@ function quizScreen(){
   app.innerHTML = `
     <div class="qtop">
       <span>${esc(exam.title)}</span>
-      <span>${ar(state.i+1)} / ${ar(items.length)}</span>
+      <span dir="ltr">${ar(state.i+1)} / ${ar(items.length)}</span>
       <span class="clock" id="clock">⏱ 90:00</span>
     </div>
     <div class="pbar"><i style="width:${pct}%"></i></div>
