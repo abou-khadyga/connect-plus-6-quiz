@@ -213,7 +213,9 @@ const EXAMS = [
       "alts": [
        "because it's bigger and has a large window",
        "it is bigger and has a large window with a great view",
-       "it is bigger"
+       "it is bigger",
+       "it's bigger",
+       "bigger with a large window"
       ]
      },
      {
@@ -4088,12 +4090,24 @@ function api(params){
 }
 
 /* ============ أدوات ============ */
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100};
+function numFold(t){
+  return t
+    .replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g,(m,a,b)=>String(NUMW[a]+NUMW[b]))
+    .replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b/g,m=>String(NUMW[m]));
+}
 function norm(s){
-  return String(s||"").toLowerCase()
+  const t = String(s||"").toLowerCase()
+    .replace(/[\u0660-\u0669]/g,c=>String(c.charCodeAt(0)-0x0660))
+    .replace(/don't/g,"do not").replace(/doesn't/g,"does not").replace(/didn't/g,"did not")
+    .replace(/can't/g,"can not").replace(/won't/g,"will not").replace(/isn't/g,"is not")
+    .replace(/it's/g,"it is").replace(/i'm/g,"i am").replace(/there's/g,"there is")
     .replace(/[\u2018\u2019\u201c\u201d]/g,"'")
     .replace(/[\u2018\u2019\u201c\u201d']/g,"")
+    .replace(/[-_\/]/g," ")
     .replace(/[.,!?;:"]/g," ")
     .replace(/\s+/g," ").trim();
+  return numFold(t);
 }
 function lev(a,b){
   a=norm(a); b=norm(b);
@@ -4125,6 +4139,10 @@ function openScore(it, val, full){
     const nc = norm(c); if(!nc) return;
     if(v === nc){ best = 1; return; }
     if(v.indexOf(nc) > -1){ best = Math.max(best, 0.95); }
+    if(v.length>=10 && nc.indexOf(v) > -1){ best = Math.max(best, 0.95); }
+    if(v.length>=10 && nc.indexOf(v)===0){ best = Math.max(best, 0.92); }
+    const kv=keyTokens(val);
+    if(kv.length>=2 && kv.every(w=>nc.indexOf(w) > -1)){ best = Math.max(best, 0.85); }
     const k = keyTokens(c);
     if(k.length){
       let hit = 0; k.forEach(w=>{ if(v.indexOf(w) > -1) hit++; });
@@ -4163,7 +4181,7 @@ function correct(it, section, val){
   if(section.t==="tf"||section.t==="yn"||section.t==="mcq") return String(val)===String(it.ans);
   if(section.t==="order") return norm(val)===norm(it.ans);
   if(section.t==="listen"||section.t==="letters") return norm(val)===norm(it.ans);
-  if(section.t==="box") return norm(val)===norm(it.ans) || (it.alt && norm(val)===norm(it.alt));
+  if(section.t==="box") return norm(val)===norm(it.ans) || (it.alt && norm(val)===norm(it.alt)) || (it.alts||[]).some(a=>norm(val)===norm(a));
   if(section.t==="copy") return lev(val,it.ans)>=0.999;
   return false;
 }
